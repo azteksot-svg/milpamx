@@ -6,7 +6,7 @@ import { Features } from "@/components/features";
 import { Comparison } from "@/components/comparison";
 import { RewardsMarquee } from "@/components/rewards-marquee";
 import { HowItWorks } from "@/components/how-it-works";
-import { CetesSimulator } from "@/components/cetes-simulator";
+import { CetesSimulator } from "@/components/cetes/simulator";
 import { Referrals } from "@/components/referrals";
 import { FoundingProgress } from "@/components/founding-progress";
 import { Testimonials } from "@/components/testimonials";
