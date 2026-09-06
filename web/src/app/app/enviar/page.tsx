@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAppStore } from "@/lib/store";
 import { formatMXN, formatMXNCents, formatUSD, formatFX } from "@/lib/format";
@@ -40,6 +40,13 @@ export default function Enviar() {
   function goStep(n: 1 | 2 | 3) {
     router.push(`/app/enviar?step=${n}`);
   }
+
+  // Validate step and redirect to step 1 if invalid (side effect must be in useEffect, not render)
+  useEffect(() => {
+    if (step !== "1" && step !== "2" && step !== "3") {
+      router.replace(`/app/enviar?step=1`);
+    }
+  }, [step, router]);
 
   async function handleConfirm() {
     if (!contact) return;
@@ -228,7 +235,7 @@ export default function Enviar() {
               animate={{ opacity: 1 }}
               className="flex items-center justify-center py-6"
             >
-              <div className="w-10 h-10 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+              <div className="w-10 h-10 rounded-full border-2 border-action border-t-transparent animate-spin" />
               <span className="ml-3 text-sm text-ink-muted">Enviando...</span>
             </motion.div>
           ) : (
@@ -239,8 +246,7 @@ export default function Enviar() {
     );
   }
 
-  // Fallback: reset to step 1
-  goStep(1);
+  // Invalid step; effect handles redirect. Return null until redirect completes.
   return null;
 }
 
