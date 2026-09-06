@@ -27,7 +27,8 @@ export default function InicioClient() {
   const triggered = useRef(false);
   const user           = useAppStore((s) => s.user);
   const balance        = useAppStore((s) => s.balance);
-  const movements      = useAppStore((s) => s.movements.slice(0, 5));
+  const allMovements   = useAppStore((s) => s.movements);
+  const movements      = allMovements.slice(0, 5);
   const lastReceivedAt = useAppStore((s) => s.lastReceivedAt);
   const receive        = useAppStore((s) => s.receiveRemittance);
 

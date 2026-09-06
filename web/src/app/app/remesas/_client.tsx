@@ -5,10 +5,9 @@ import { useAppStore } from "@/lib/store";
 import { formatMXN } from "@/lib/format";
 
 export default function RemesasClient() {
-  const movements = useAppStore((s) =>
-    s.movements.filter((m) =>
-      m.type === "remittance_sent" || m.type === "remittance_received",
-    ),
+  const allMovements = useAppStore((s) => s.movements);
+  const movements = allMovements.filter(
+    (m) => m.type === "remittance_sent" || m.type === "remittance_received",
   );
 
   return (
