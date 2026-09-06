@@ -66,6 +66,20 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.7 }}
+            className="mt-4"
+          >
+            <a
+              href="/app"
+              className="text-sm text-primary font-medium hover:underline"
+            >
+              O prueba la demo interactiva en tu navegador →
+            </a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.6 }}
             className="mt-8 flex items-center gap-6 text-xs text-ink-muted"
           >

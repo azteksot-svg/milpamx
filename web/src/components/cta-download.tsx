@@ -36,6 +36,14 @@ export function CtaDownload() {
               </span>
             </a>
           </div>
+          <div className="mt-4">
+            <a
+              href="/app"
+              className="text-sm text-white/80 hover:text-white underline decoration-white/30 hover:decoration-white"
+            >
+              Probar demo en el navegador →
+            </a>
+          </div>
         </div>
 
         <div className="flex md:justify-end">

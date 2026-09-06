@@ -11,12 +11,20 @@ export function Nav() {
           <a href="#referidos" className="hover:text-primary">Referidos</a>
           <a href="#educacion" className="hover:text-primary">Educación</a>
         </nav>
-        <a
-          href="#descarga"
-          className="rounded-full bg-primary text-white text-sm font-medium px-4 py-2 hover:bg-primary-light transition-colors shadow-sm shadow-primary/10"
-        >
-          Descargar
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href="/app"
+            className="rounded-full bg-primary text-white text-sm font-medium px-4 py-2 hover:bg-primary-light transition-colors shadow-sm shadow-primary/10"
+          >
+            Prueba la app
+          </a>
+          <a
+            href="#descarga"
+            className="hidden sm:inline-flex rounded-full border border-primary/20 text-primary text-sm font-medium px-4 py-2 hover:bg-primary/5 transition-colors"
+          >
+            Descargar
+          </a>
+        </div>
       </div>
     </header>
   );
