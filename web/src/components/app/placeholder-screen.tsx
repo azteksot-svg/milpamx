@@ -56,11 +56,12 @@ export function PlaceholderScreen({ title, icon, description, bullets, waitlistK
           </div>
         ) : (
           <div className="mt-8">
-            <label className="text-sm font-medium text-ink">
+            <label htmlFor={`waitlist-email-${waitlistKey}`} className="text-sm font-medium text-ink">
               Avísame cuando esté listo
             </label>
             <div className="mt-2 flex gap-2">
               <input
+                id={`waitlist-email-${waitlistKey}`}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

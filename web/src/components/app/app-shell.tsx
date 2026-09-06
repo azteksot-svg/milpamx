@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { PhoneFrame } from "./phone-frame";
 import { TabBar } from "./tab-bar";
 import { useAppStore } from "@/lib/store";
@@ -20,7 +20,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {hydrated ? (
         <>
           {children}
-          <TabBar />
+          <Suspense fallback={null}>
+            <TabBar />
+          </Suspense>
         </>
       ) : (
         <div className="w-full h-full flex items-center justify-center">
