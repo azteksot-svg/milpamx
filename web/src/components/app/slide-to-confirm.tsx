@@ -21,7 +21,11 @@ export function SlideToConfirm({
   const bgOpacity = useTransform(x, [0, Math.max(maxX, 1)], [0, 1]);
 
   function onDragEnd() {
-    if (x.get() > maxX * 0.8) {
+    const cur = x.get();
+    // Two guards: minimum absolute distance (40px) prevents taps and stray
+    // pointer events from firing before the track has been measured or
+    // when maxX is momentarily 0; ratio check confirms deliberate drag.
+    if (cur >= 40 && maxX > 0 && cur > maxX * 0.8) {
       setConfirmed(true);
       if (navigator.vibrate) navigator.vibrate(15);
       onConfirm();
