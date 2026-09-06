@@ -42,12 +42,19 @@ export default function InicioClient() {
 
   useEffect(() => {
     if (params.get("simular") !== "1") return;
-    // Consume the param immediately so a prefetch / remount / double-invoke
-    // of this effect cannot re-fire the simulation. Once the URL no longer
-    // carries simular=1, this branch is a no-op.
+    // Read fresh store state — closure-captured `canSimulate` can be stale
+    // when the effect double-invokes (React 19 / Next.js transitions), which
+    // makes the outer `if (canSimulate)` gate racy. Zustand updates are
+    // synchronous, so getState() after receiveRemittance() reflects the new
+    // lastReceivedAt on any re-invocation.
+    const s = useAppStore.getState();
+    const stillCan =
+      !s.lastReceivedAt || Date.now() - s.lastReceivedAt > 30 * 60 * 1000;
     router.replace("/app/inicio");
-    if (canSimulate) handleSimulate();
-  }, [params, canSimulate, router]);  // eslint-disable-line react-hooks/exhaustive-deps
+    if (!stillCan) return;
+    s.receiveRemittance();
+    setTimeout(() => router.push("/app/recibir"), 400);
+  }, [params, router]);
 
   return (
     <div className="px-5 pt-10 pb-24">
