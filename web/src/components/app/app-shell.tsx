@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { PhoneFrame } from "./phone-frame";
+import { TabBar } from "./tab-bar";
 import { useAppStore } from "@/lib/store";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -17,7 +18,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <PhoneFrame>
       {hydrated ? (
-        children
+        <>
+          {children}
+          <TabBar />
+        </>
       ) : (
         <div className="w-full h-full flex items-center justify-center">
           <div className="w-10 h-10 rounded-full border-2 border-accent border-t-transparent animate-spin" />
