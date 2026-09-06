@@ -57,6 +57,46 @@ These are easy to get wrong and expensive to fix later. Enforce them in any code
 - Fonts loaded via `next/font/google` in [web/src/app/layout.tsx](web/src/app/layout.tsx): Poppins (`--font-poppins` / `font-heading`) and Inter (`--font-inter` / body default). `<html lang="es-MX">` is intentional.
 - The CETES simulator uses a fixed reference rate constant (`CETES_ANNUAL_RATE`); if that becomes user-visible business logic it needs a data source and the "*tasa referencial*" disclaimer must stay attached.
 
+## Web architecture — `/app/*` demo subsystem
+
+The `/app` route group is an interactive prototype of the Cofre mobile experience, running entirely client-side (no backend, no auth, all data mocked).
+
+### Entry points
+
+- Landing Nav, Hero CTA, and the bottom CTA section all link to `/app`.
+- `/app` renders a login-lite screen (bezel framed, `AppShell`). Pressing "Continuar" navigates to `/app/inicio`.
+
+### Screen list
+
+| Route | Title | Notes |
+|---|---|---|
+| `/app` | Cofre · App | Login-lite; inherits layout title |
+| `/app/inicio` | Cofre · Inicio | Dashboard, quick-actions, movements |
+| `/app/enviar` | Cofre · Enviar remesa | 3-step send flow (`?step=1/2/3`) |
+| `/app/recibir` | Cofre · Recibiste dinero | CETES upsell (signature cross-sell) |
+| `/app/remesas` | Cofre · Remesas | Remittance history |
+| `/app/ahorro` | Cofre · Ahorro | CETES positions dashboard |
+| `/app/ahorro/comprar` | Cofre · Comprar CETES | Shared CETES simulator (`variant="app"`) |
+| `/app/ahorro/confirmacion` | Cofre · ¡Listo! | Purchase confirmation |
+| `/app/invertir` | Cofre · Invertir | Placeholder + waitlist |
+| `/app/tu` | Cofre · Tu perfil | Placeholder + reset-demo button |
+
+### State management
+
+Zustand store in `web/src/lib/store.ts`, persisted to `localStorage` via `zustand/middleware/persist`. Seed data lives in `web/src/lib/seed.ts`. To reset state go to `/app/tu` and press "Reiniciar demo".
+
+### Page split pattern
+
+Each `/app/*` page that needs a browser-tab title is split into two files:
+- `page.tsx` — Server Component; exports `metadata` and renders the sibling `_client.tsx`.
+- `_client.tsx` — holds the `"use client"` implementation.
+
+This lets Next.js hoist `metadata` (which requires a Server Component) while keeping Zustand hooks in client components. The `/app/layout.tsx` sets `robots: { index: false, follow: false }` globally — do not duplicate per page.
+
+### CETES simulator
+
+`web/src/components/cetes/simulator.tsx` is shared between the landing (`variant="landing"`, no `onBuy`) and the app (`variant="app"`, receives `onBuy` callback that writes to the Zustand store). The fixed reference rate constant is `CETES_ANNUAL_RATE` in `web/src/lib/cetes.ts`; keep the "*tasa referencial*" disclaimer attached wherever it appears.
+
 ## When extending
 
 - Mock data must be realistic: MXN in the hundreds–thousands, USD in the tens–hundreds, plausible Mexican names, real ETF tickers (VOO, SPY, IVV), real CETES tenors (28, 91, 182, 364 días).
