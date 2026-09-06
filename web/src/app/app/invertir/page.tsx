@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { PlaceholderScreen } from "@/components/app/placeholder-screen";
+
+export const metadata: Metadata = { title: "Cofre · Invertir" };
 
 export default function Invertir() {
   return (
