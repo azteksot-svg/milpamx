@@ -93,7 +93,7 @@ export default function ConfirmacionClient() {
       </Link>
 
       <p className="mt-4 text-[10px] text-ink-muted text-center">
-        Invertir conlleva riesgos, incluyendo la posible pérdida del capital.
+        Invertir conlleva riesgos, incluyendo la posible pérdida del capital. Rendimientos pasados no garantizan resultados futuros.
       </p>
     </div>
   );

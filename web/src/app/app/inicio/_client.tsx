@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { useAppStore } from "@/lib/store";
 import { formatMXN, formatMXNCents } from "@/lib/format";
@@ -22,6 +23,8 @@ function movementIcon(type: string) {
 
 export default function InicioClient() {
   const router = useRouter();
+  const params = useSearchParams();
+  const triggered = useRef(false);
   const user           = useAppStore((s) => s.user);
   const balance        = useAppStore((s) => s.balance);
   const movements      = useAppStore((s) => s.movements.slice(0, 5));
@@ -36,6 +39,14 @@ export default function InicioClient() {
     receive();
     setTimeout(() => router.push("/app/recibir"), 400);
   }
+
+  useEffect(() => {
+    if (triggered.current) return;
+    if (params.get("simular") === "1" && canSimulate) {
+      triggered.current = true;
+      handleSimulate();
+    }
+  }, [params, canSimulate]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="px-5 pt-10 pb-24">
