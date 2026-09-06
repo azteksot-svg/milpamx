@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -24,7 +24,6 @@ function movementIcon(type: string) {
 export default function InicioClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const triggered = useRef(false);
   const user           = useAppStore((s) => s.user);
   const balance        = useAppStore((s) => s.balance);
   const allMovements   = useAppStore((s) => s.movements);
@@ -42,12 +41,13 @@ export default function InicioClient() {
   }
 
   useEffect(() => {
-    if (triggered.current) return;
-    if (params.get("simular") === "1" && canSimulate) {
-      triggered.current = true;
-      handleSimulate();
-    }
-  }, [params, canSimulate]);  // eslint-disable-line react-hooks/exhaustive-deps
+    if (params.get("simular") !== "1") return;
+    // Consume the param immediately so a prefetch / remount / double-invoke
+    // of this effect cannot re-fire the simulation. Once the URL no longer
+    // carries simular=1, this branch is a no-op.
+    router.replace("/app/inicio");
+    if (canSimulate) handleSimulate();
+  }, [params, canSimulate, router]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="px-5 pt-10 pb-24">
