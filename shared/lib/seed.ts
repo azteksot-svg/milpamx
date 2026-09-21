@@ -50,4 +50,5 @@ export const SEED = {
   fxRate: 17.85,
   lastReceivedAt: undefined as number | undefined,
   waitlist: {} as { invertir?: string; tu?: string },
+  hasSession: false as boolean,
 };

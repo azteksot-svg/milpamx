@@ -1,53 +1,74 @@
 import { beforeEach, describe, it, expect } from "vitest";
-import { useAppStore } from "./store";
+import type { PersistStorage } from "zustand/middleware";
+import { createAppStore } from "./store";
 
-const getState = () => useAppStore.getState();
-const resetStore = () => getState().reset();
+// In-memory storage that satisfies zustand's PersistStorage interface.
+function createMemoryStorage(): PersistStorage<unknown> {
+  const map = new Map<string, string>();
+  return {
+    getItem: (name) => {
+      const v = map.get(name);
+      return v ? JSON.parse(v) : null;
+    },
+    setItem: (name, value) => {
+      map.set(name, JSON.stringify(value));
+    },
+    removeItem: (name) => {
+      map.delete(name);
+    },
+  };
+}
 
-describe("useAppStore", () => {
+function makeStore() {
+  return createAppStore(createMemoryStorage());
+}
+
+describe("createAppStore", () => {
+  let useAppStore: ReturnType<typeof makeStore>;
   beforeEach(() => {
-    resetStore();
+    useAppStore = makeStore();
   });
 
-  it("seeds with Ana Martínez and $12,480.50 MXN", () => {
-    const s = getState();
+  it("seeds with Ana Martínez, $12,480.50 MXN, hasSession false", () => {
+    const s = useAppStore.getState();
     expect(s.user.name).toBe("Ana Martínez");
     expect(s.balance.mxn).toBeCloseTo(12480.5, 2);
+    expect(s.hasSession).toBe(false);
   });
 
-  it("sendRemittance subtracts total from balance and prepends a movement", () => {
-    const before = getState();
-    const beforeBalance = before.balance.mxn;
-    const beforeCount = before.movements.length;
+  it("sendRemittance subtracts amount+fee and prepends movement", () => {
+    const before = useAppStore.getState();
+    const startBalance = before.balance.mxn;
+    const startCount = before.movements.length;
 
-    const mv = getState().sendRemittance({
+    const mv = useAppStore.getState().sendRemittance({
       contactId: "c1",
       amountMXN: 500,
-      feeMXN: 0.99 * 17.85, // fee in MXN
+      feeMXN: 17.67,
     });
 
-    const after = getState();
-    expect(after.balance.mxn).toBeCloseTo(beforeBalance - 500 - 0.99 * 17.85, 2);
-    expect(after.movements.length).toBe(beforeCount + 1);
+    const after = useAppStore.getState();
+    expect(after.balance.mxn).toBeCloseTo(startBalance - 500 - 17.67, 2);
+    expect(after.movements.length).toBe(startCount + 1);
     expect(after.movements[0].id).toBe(mv.id);
     expect(after.movements[0].type).toBe("remittance_sent");
     expect(after.movements[0].amount).toBeLessThan(0);
   });
 
-  it("receiveRemittance adds default 4200 MXN and sets lastReceivedAt", () => {
-    const before = getState();
-    const mv = getState().receiveRemittance();
-    const after = getState();
+  it("receiveRemittance adds 4200 MXN by default and sets lastReceivedAt", () => {
+    const before = useAppStore.getState();
+    const mv = useAppStore.getState().receiveRemittance();
+    const after = useAppStore.getState();
     expect(after.balance.mxn).toBeCloseTo(before.balance.mxn + 4200, 2);
     expect(after.movements[0].id).toBe(mv.id);
     expect(after.movements[0].type).toBe("remittance_received");
     expect(after.lastReceivedAt).toBeTypeOf("number");
   });
 
-  it("buyCetes creates a position, subtracts principal, records movement", () => {
-    const before = getState();
-    const pos = getState().buyCetes(420, 91);
-    const after = getState();
+  it("buyCetes creates position, subtracts principal, records movement", () => {
+    const before = useAppStore.getState();
+    const pos = useAppStore.getState().buyCetes(420, 91);
+    const after = useAppStore.getState();
     expect(after.balance.mxn).toBeCloseTo(before.balance.mxn - 420, 2);
     expect(after.cetesPositions).toHaveLength(1);
     expect(after.cetesPositions[0].id).toBe(pos.id);
@@ -56,13 +77,24 @@ describe("useAppStore", () => {
     expect(after.movements[0].counterparty).toBe("CETES 91d");
   });
 
-  it("reset returns state to seed", () => {
-    getState().sendRemittance({ contactId: "c1", amountMXN: 100, feeMXN: 0 });
-    getState().buyCetes(200, 91);
-    getState().reset();
-    const s = getState();
+  it("setSession toggles hasSession", () => {
+    expect(useAppStore.getState().hasSession).toBe(false);
+    useAppStore.getState().setSession(true);
+    expect(useAppStore.getState().hasSession).toBe(true);
+    useAppStore.getState().setSession(false);
+    expect(useAppStore.getState().hasSession).toBe(false);
+  });
+
+  it("reset returns to seed including hasSession=false", () => {
+    useAppStore.getState().setSession(true);
+    useAppStore.getState().sendRemittance({ contactId: "c1", amountMXN: 100, feeMXN: 0 });
+    useAppStore.getState().buyCetes(200, 91);
+    useAppStore.getState().reset();
+
+    const s = useAppStore.getState();
     expect(s.balance.mxn).toBeCloseTo(12480.5, 2);
     expect(s.cetesPositions).toHaveLength(0);
-    expect(s.movements.length).toBe(3); // seed length
+    expect(s.movements.length).toBe(3);
+    expect(s.hasSession).toBe(false);
   });
 });
