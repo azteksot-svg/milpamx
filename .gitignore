@@ -23,6 +23,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# E2E artifacts
+.playwright-mcp/
+e2e-*.png
+
 # Editor
 .vscode/*
 !.vscode/settings.json
