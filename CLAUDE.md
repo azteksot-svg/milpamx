@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository status
 
-Two artifacts live in this repo:
+Three artifacts live in this repo:
 
 - [WHITEPAPER.md](WHITEPAPER.md) — single source of truth for product scope, brand, and screen-by-screen behavior. Read this before any product-level change.
-- [web/](web/) — Next.js 16 (App Router) + Tailwind v4 marketing site. Deployed to Vercel.
-
-The **mobile app** (React Native / Expo per the whitepaper) has not been scaffolded yet. When it is added, place it in `mobile/` and update this file.
+- [shared/](shared/) — TypeScript library shared by web and mobile: Zustand store factory (`createAppStore(storage)`), CETES math, format helpers, seed data. Unit tests run via web's Vitest.
+- [web/](web/) — Next.js 16 (App Router) + Tailwind v4 marketing site + interactive `/app/*` demo. Deployed to Vercel.
+- [mobile/](mobile/) — Expo (React Native) + Expo Router + NativeWind app. Runs via Expo Go and buildable as APK via EAS. Not yet submitted to stores.
 
 ### Commands (from `web/`)
 
@@ -36,6 +36,23 @@ Two deliverables are in scope:
 2. A **single-page marketing site** with a fixed section order (see whitepaper §10).
 
 Build the **MVP (Phase 1)** first. Phase 2 (S&P 500, BTC, cashback) and Phase 3 (long/short, premium) can be stubbed as "próximamente" or omitted entirely on first pass.
+
+## Mobile architecture ([mobile/](mobile/))
+
+- Expo SDK 57, Expo Router (file-based), NativeWind 4 (Tailwind for RN), Reanimated 4.
+- Shares `shared/lib/*` via Metro's `watchFolders` config — no monorepo tooling.
+- Zustand store instantiated in `mobile/src/lib/store.ts` with `AsyncStorage` (web uses `localStorage`; both consume the same `createAppStore(storage)` factory from `shared/lib/store.ts`).
+- Root `mobile/app/_layout.tsx` gates on font loading + store hydration + auth (`hasSession` from store). Redirects to `/(auth)` when no session, to `/(tabs)/inicio` when signed in.
+- Tabs live under `app/(tabs)/*`. Wizards (enviar), signature moment (recibir), and comprar/confirmacion live outside the tabs group so the tab bar hides automatically.
+- Native touches: `expo-haptics` on quick actions and CTAs (`tap`/`decide`/`success` wrappers in `src/lib/haptics.ts`); `@gorhom/bottom-sheet` for CETES tenor picker; `react-native-gesture-handler` + Reanimated for slide-to-confirm (40px absolute + 80% guard).
+- Zustand selector rule (learned the hard way in web): never `.slice()`, `.filter()`, or `.map()` inside a selector — returns new arrays each call and loops. Select the whole array; derive in `useMemo` or JSX.
+- `eas.json` has 4 profiles (development / preview / preview:ios / production). Store submission is intentionally out of scope for v1 — needs Apple Developer + Google Play accounts + legal entity + compliance work.
+
+### Commands (from `mobile/`)
+
+- `npx expo start` — dev server; scan QR with Expo Go
+- `eas build --profile preview --platform android` — APK for Android sharing (requires free Expo account)
+- `eas build --profile development` — dev client with HMR
 
 ## Non-negotiable constraints
 
