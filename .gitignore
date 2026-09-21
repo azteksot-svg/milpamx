@@ -27,6 +27,14 @@ yarn-error.log*
 .playwright-mcp/
 e2e-*.png
 
+# Mobile / Expo
+mobile/node_modules
+mobile/.expo
+mobile/dist
+mobile/ios
+mobile/android
+mobile/web-build
+
 # Editor
 .vscode/*
 !.vscode/settings.json
