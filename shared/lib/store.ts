@@ -1,4 +1,4 @@
-import { create, type StoreApi, type UseBoundStore } from "zustand";
+import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
 import {
   SEED,
@@ -31,9 +31,7 @@ export type AppState = {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function createAppStore(
-  storage: PersistStorage<unknown>,
-): UseBoundStore<StoreApi<AppState>> {
+export function createAppStore(storage?: PersistStorage<unknown>) {
   return create<AppState>()(
     persist(
       (set, get) => ({
@@ -116,7 +114,7 @@ export function createAppStore(
       }),
       {
         name: "cofre:app:v1",
-        storage: storage as PersistStorage<AppState>,
+        storage: storage as PersistStorage<AppState> | undefined,
       },
     ),
   );
