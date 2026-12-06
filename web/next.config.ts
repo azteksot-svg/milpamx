@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname, ".."),
     resolveAlias: {
-      zustand: path.resolve(__dirname, "node_modules/zustand"),
+      zustand: "./node_modules/zustand",
     },
   },
 };
