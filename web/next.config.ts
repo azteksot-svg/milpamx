@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname, ".."),
     resolveAlias: {
       zustand: "./node_modules/zustand",
+      "zustand/middleware": "./node_modules/zustand/middleware",
     },
   },
 };
